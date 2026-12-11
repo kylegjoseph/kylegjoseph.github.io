@@ -30,6 +30,26 @@ export const SITE_META = {
 
 export const PROJECTS: Project[] = [
   {
+    "id": 41,
+    "slug": "death-valley-girls-reveler-season-of-dreaming-remix",
+    "legacyPath": "/work/death-valley-girls-reveler-season-of-dreaming-remix",
+    "title": "Death Valley Girls, Reveler \"Season of Dreaming (Remix)\"",
+    "image": "/assets/aistudio/Bone-Sound-SlowXmas6-final_64bd0a16.JPEG",
+    "headings": [
+      "Death Valley Girls, Reveler",
+      "“Season of Dreaming (Remix)”"
+    ],
+    "credits": [
+      "Artist/Producer/Mix Engineer/Mastering Engineer"
+    ],
+    "links": [
+      {
+        "label": "Streaming links",
+        "url": "https://lnk.to/slowxmas6"
+      }
+    ]
+  },
+  {
     "id": 1,
     "slug": "matthew-aucoin-music-for-new-bodies-lp",
     "legacyPath": "/work/project-one-f5w4d-knx97-5xn4c-szbx6-ftw2h-er982-rz8hl-tylrk-twfys-bgehr-tx5xf-bpbwj-8zhfx-zx8y5-s76jr-h57hn-rjwce-rydyk-ap8s8-586ry-fmjh3-r9b88-r26ls-y25xd-h6cbe-4dkrp-wj36b-6dxc4-66sz9",
