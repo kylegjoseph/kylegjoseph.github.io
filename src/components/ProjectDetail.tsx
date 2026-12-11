@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { PROJECTS, Project } from '../data/projects';
+import { Project, STREAMING_LINKS_MODE } from '../data/projects';
+import { StreamingLinksModal } from './StreamingLinksModal';
 
 interface ProjectDetailProps {
   project: Project;
@@ -8,51 +9,37 @@ interface ProjectDetailProps {
 
 export function ProjectDetail({ project, onNavigate }: ProjectDetailProps) {
   const [imgFailed, setImgFailed] = useState(false);
-
-  const currentIndex = PROJECTS.findIndex((p) => p.id === project.id);
-  const prevProject = currentIndex > 0 ? PROJECTS[currentIndex - 1] : null;
-  const nextProject =
-    currentIndex >= 0 && currentIndex < PROJECTS.length - 1
-      ? PROJECTS[currentIndex + 1]
-      : null;
+  const [streamingModalOpen, setStreamingModalOpen] = useState(false);
 
   useEffect(() => {
     setImgFailed(false);
+    setStreamingModalOpen(false);
   }, [project.id]);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (streamingModalOpen) {
+        return;
+      }
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       ) {
         return;
       }
-      if (e.key === 'ArrowLeft' && prevProject) {
-        onNavigate(`/work/${prevProject.slug}`);
-      } else if (e.key === 'ArrowRight' && nextProject) {
-        onNavigate(`/work/${nextProject.slug}`);
-      } else if (e.key === 'Escape') {
+      if (e.key === 'Escape') {
         onNavigate('/');
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [prevProject, nextProject, onNavigate]);
+  }, [onNavigate, streamingModalOpen]);
 
-  const handleNavClick = (
-    e: React.MouseEvent<HTMLAnchorElement>,
-    path: string
-  ) => {
-    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
-      return;
-    }
-    e.preventDefault();
-    onNavigate(path);
-  };
+  const useModal =
+    STREAMING_LINKS_MODE === 'modal' && Boolean(project.streamingLinks);
 
   return (
-    <article className="w-full max-w-[1600px] mx-auto px-[6vw] md:px-[3vw] pt-4 pb-10 md:pt-8 md:pb-16">
+    <article className="w-full max-w-[1600px] mx-auto px-[6vw] md:px-[3vw] pt-4 pb-6 md:pt-8 md:pb-8">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-10 items-start">
         {/* Left column: YouTube Music Video Embed OR Full Square Album Artwork */}
         <div className="md:col-span-7 lg:col-span-8 w-full">
@@ -116,79 +103,44 @@ export function ProjectDetail({ project, onNavigate }: ProjectDetailProps) {
 
           {project.links.length > 0 && (
             <div className="mt-6 flex flex-col items-start md:items-end gap-2.5">
-              {project.links.map((link, i) => (
-                <a
-                  key={i}
-                  href={link.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[1rem] font-light text-white underline underline-offset-[4px] decoration-1 decoration-white/85 hover:opacity-70 transition-opacity duration-150 focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-offset-4"
-                >
-                  {link.label}
-                </a>
-              ))}
+              {project.links.map((link, i) => {
+                const isSpotifyLink = link.url.includes('open.spotify.com/');
+                if (useModal && isSpotifyLink) {
+                  return (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setStreamingModalOpen(true)}
+                      className="text-[1rem] font-light text-white underline underline-offset-[4px] decoration-1 decoration-white/85 hover:opacity-70 transition-opacity duration-150 cursor-pointer focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-offset-4"
+                    >
+                      Streaming links
+                    </button>
+                  );
+                }
+
+                return (
+                  <a
+                    key={i}
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[1rem] font-light text-white underline underline-offset-[4px] decoration-1 decoration-white/85 hover:opacity-70 transition-opacity duration-150 focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-offset-4"
+                  >
+                    {link.label}
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>
       </div>
 
-      {/* Squarespace Portfolio Item Pagination */}
-      <nav
-        aria-label="Project pagination"
-        className="mt-16 md:mt-24 pt-6 flex items-center justify-between gap-6"
-      >
-        <div className="flex-1 min-w-0">
-          {prevProject && (
-            <a
-              href={`/work/${prevProject.slug}`}
-              onClick={(e) => handleNavClick(e, `/work/${prevProject.slug}`)}
-              className="group inline-flex items-center gap-3 md:gap-4 text-white hover:opacity-70 transition-opacity duration-150 max-w-full focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-offset-4"
-            >
-              <svg
-                viewBox="0 0 9 16"
-                className="w-3 h-5 md:w-3.5 md:h-6 shrink-0 stroke-current"
-                aria-hidden="true"
-              >
-                <polyline
-                  fill="none"
-                  strokeWidth="1.2"
-                  strokeMiterlimit="10"
-                  points="7.3,14.7 2.5,8 7.3,1.2"
-                />
-              </svg>
-              <span className="font-display font-normal text-[clamp(1rem,1.7vw,1.65rem)] leading-tight truncate">
-                {prevProject.title}
-              </span>
-            </a>
-          )}
-        </div>
-
-        <div className="flex-1 min-w-0 flex justify-end">
-          {nextProject && (
-            <a
-              href={`/work/${nextProject.slug}`}
-              onClick={(e) => handleNavClick(e, `/work/${nextProject.slug}`)}
-              className="group inline-flex items-center justify-end gap-3 md:gap-4 text-white hover:opacity-70 transition-opacity duration-150 max-w-full text-right focus-visible:outline-1 focus-visible:outline-white focus-visible:outline-offset-4"
-            >
-              <span className="font-display font-normal text-[clamp(1rem,1.7vw,1.65rem)] leading-tight truncate">
-                {nextProject.title}
-              </span>
-              <svg
-                viewBox="0 0 9 16"
-                className="w-3 h-5 md:w-3.5 md:h-6 shrink-0 stroke-current"
-                aria-hidden="true"
-              >
-                <polyline
-                  fill="none"
-                  strokeWidth="1.2"
-                  strokeMiterlimit="10"
-                  points="1.7,1.2 6.5,8 1.7,14.7"
-                />
-              </svg>
-            </a>
-          )}
-        </div>
-      </nav>
+      {streamingModalOpen && project.streamingLinks && (
+        <StreamingLinksModal
+          project={project}
+          onClose={() => setStreamingModalOpen(false)}
+        />
+      )}
     </article>
   );
 }

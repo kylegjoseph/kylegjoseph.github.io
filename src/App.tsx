@@ -70,7 +70,10 @@ export default function App() {
       <main id="page" className="flex-1 w-full">
         {renderPage()}
       </main>
-      <Footer />
+      <Footer
+        showBackButton={Boolean(activeProject)}
+        onBack={() => navigate('/')}
+      />
     </div>
   );
 }
